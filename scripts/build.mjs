@@ -19,7 +19,7 @@ async function walk(dir) {
   for (const ent of await readdir(dir, { withFileTypes: true })) {
     const full = path.join(dir, ent.name);
     if (ent.isDirectory()) out.push(...(await walk(full)));
-    else if (/\.dcm$/i.test(ent.name)) out.push(full);
+    else if (/\.(dcm|png|jpe?g|gif|webp|bmp)$/i.test(ent.name)) out.push(full);
   }
   return out;
 }
@@ -82,12 +82,41 @@ function makeThumb(img) {
   return { w, h, png: encodePng(w, h, out) };
 }
 
+// 依檔案內容（而非副檔名）判斷格式，並讀出寬高
+function sniffRaster(buf) {
+  if (buf.length > 24 && buf.readUInt32BE(0) === 0x89504e47) {
+    return { format: 'png', width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+  }
+  if (buf.length > 10 && buf.toString('ascii', 0, 3) === 'GIF') {
+    return { format: 'gif', width: buf.readUInt16LE(6), height: buf.readUInt16LE(8) };
+  }
+  if (buf.length > 12 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') {
+    return { format: 'webp', width: 0, height: 0 };
+  }
+  if (buf.length > 2 && buf[0] === 0x42 && buf[1] === 0x4d) return { format: 'bmp', width: buf.readInt32LE(18), height: Math.abs(buf.readInt32LE(22)) };
+  if (buf.length > 4 && buf[0] === 0xff && buf[1] === 0xd8) {
+    let p = 2;
+    while (p + 9 < buf.length) {
+      if (buf[p] !== 0xff) { p++; continue; }
+      const marker = buf[p + 1];
+      if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { p += 2; continue; }
+      const len = buf.readUInt16BE(p + 2);
+      if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+        return { format: 'jpeg', width: buf.readUInt16BE(p + 7), height: buf.readUInt16BE(p + 5) };
+      }
+      p += 2 + len;
+    }
+    return { format: 'jpeg', width: 0, height: 0 };
+  }
+  return null;
+}
+
 const fmtDate = (d) => (/^\d{8}$/.test(d) ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}` : '');
 const fmtTime = (t) => (/^\d{4}/.test(t) ? `${t.slice(0, 2)}:${t.slice(2, 4)}` : '');
 
 async function build() {
   const files = (await walk(path.join(root, SRC))).sort();
-  if (!files.length) throw new Error(`在 ${SRC} 底下找不到任何 .dcm 檔`);
+  if (!files.length) throw new Error(`在 ${SRC} 底下找不到任何影像檔`);
   await rm(path.join(root, 'thumbs'), { recursive: true, force: true });
   await mkdir(path.join(root, 'thumbs'), { recursive: true });
   await mkdir(path.join(root, 'data'), { recursive: true });
@@ -100,15 +129,23 @@ async function build() {
     const rel = toPosix(path.relative(root, full));
     const parts = toPosix(path.relative(path.join(root, SRC), full)).split('/');
     const folder = parts[0];
-    let ds;
-    let img;
-    try {
-      const buf = await readFile(full);
-      ds = parseDicom(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
-      img = decodeImage(ds);
-    } catch (err) {
-      problems.push(`${rel}: ${err.message}`);
-      continue;
+    const buf = await readFile(full);
+    let img = null;
+    let raster = null;
+    if (/\.dcm$/i.test(full)) {
+      try {
+        img = decodeImage(parseDicom(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength)));
+      } catch (err) {
+        problems.push(`${rel}: ${err.message}`);
+        continue;
+      }
+    } else {
+      raster = sniffRaster(buf);
+      if (!raster) {
+        problems.push(`${rel}: 無法辨識的圖檔格式`);
+        continue;
+      }
+      img = {};
     }
 
     // 資料夾格式：{病患編號}_{名字}_{yyyymmddhhmmss}
@@ -131,12 +168,29 @@ async function build() {
       });
     }
     const study = studies.get(key);
+    if (raster) {
+      // 一般圖檔：沒有序號與像素間距，直接用原圖當縮圖，序號稍後依檔名補上
+      study.images.push({
+        number: null,
+        type: 'image',
+        format: raster.format,
+        file: rel,
+        thumb: rel,
+        thumbSize: raster.width && raster.height ? [raster.width, raster.height] : null,
+        rows: raster.height || null,
+        cols: raster.width || null,
+        view: '',
+        spacing: null,
+      });
+      continue;
+    }
     const number = img.instance ?? study.images.length + 1;
     const thumbName = `${patientId}-${stamp}-${number}.png`;
     const thumb = makeThumb(img);
     await writeFile(path.join(root, 'thumbs', thumbName), thumb.png);
     study.images.push({
       number,
+      type: 'dicom',
       file: rel,
       thumb: `thumbs/${thumbName}`,
       thumbSize: [thumb.w, thumb.h],
@@ -153,6 +207,9 @@ async function build() {
   for (const s of list) {
     if (seen.has(s.id)) s.id = `${s.id}-${s.patient}`;
     seen.add(s.id);
+    // 一般圖檔依檔名排序，接在 DICOM 序號之後編號
+    let next = Math.max(0, ...s.images.map((i) => i.number ?? 0)) + 1;
+    for (const im of s.images.filter((i) => i.number == null).sort((a, b) => a.file.localeCompare(b.file))) im.number = next++;
     s.images.sort((a, b) => a.number - b.number);
   }
 

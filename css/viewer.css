@@ -181,8 +181,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .pane-tag {
   position: absolute;
-  top: 10px;
-  left: 12px;
+  top: 8px;
+  left: 8px;
+  padding: 4px 8px 5px;
+  border-radius: 6px;
+  background: rgba(27, 35, 43, 0.78);
   font-family: var(--hand);
   font-size: 18px;
   line-height: 1.2;
@@ -199,8 +202,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .readout {
   position: absolute;
-  left: 12px;
-  bottom: 8px;
+  left: 8px;
+  bottom: 6px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: rgba(27, 35, 43, 0.7);
   font-size: 12px;
   color: var(--ink-dim);
   font-variant-numeric: tabular-nums;

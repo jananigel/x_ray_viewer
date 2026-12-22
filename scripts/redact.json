@@ -1,0 +1,30 @@
+{
+  "fill": "#000000",
+  "images": [
+    {
+      "src": "private/x_ray_original/1_皮皮_20260607144130/IMG_1569.PNG",
+      "out": "assets/x_ray/1_皮皮_20260607144130/IMG_1569.png",
+      "boxes": [[6, 10, 110, 108]]
+    },
+    {
+      "src": "private/x_ray_original/1_皮皮_20260607144130/IMG_1570.PNG",
+      "out": "assets/x_ray/1_皮皮_20260607144130/IMG_1570.png",
+      "boxes": [[34, 0, 122, 29], [34, 28, 136, 34], [34, 61, 80, 33], [34, 94, 68, 31]]
+    },
+    {
+      "src": "private/x_ray_original/1_皮皮_20261204164100/297d7ff683197c850f44cab92af9035e.jpeg",
+      "out": "assets/x_ray/1_皮皮_20261204164100/297d7ff683197c850f44cab92af9035e.png",
+      "boxes": [[0, 0, 180, 70], [1595, 0, 155, 24]]
+    },
+    {
+      "src": "private/x_ray_original/1_皮皮_20261204164100/3e84bd3524d861a92e705154d8a7455d.jpeg",
+      "out": "assets/x_ray/1_皮皮_20261204164100/3e84bd3524d861a92e705154d8a7455d.png",
+      "boxes": [[0, 0, 90, 72], [1596, 0, 159, 26]]
+    },
+    {
+      "src": "private/x_ray_original/1_皮皮_20261204164100/f94c7ce8ce382a183c515cb7fcd1a25b.jpeg",
+      "out": "assets/x_ray/1_皮皮_20261204164100/f94c7ce8ce382a183c515cb7fcd1a25b.png",
+      "boxes": [[0, 0, 86, 74], [1593, 0, 156, 28]]
+    }
+  ]
+}

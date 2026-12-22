@@ -1,13 +1,53 @@
 {
-  "generatedAt": "2026-12-22T13:57:46.906Z",
+  "generatedAt": "2026-12-22T14:35:30.572Z",
   "patients": [
     {
       "id": "1",
       "name": "皮皮",
-      "age": "012Y"
+      "age": ""
     }
   ],
   "studies": [
+    {
+      "id": "20260607144130",
+      "patient": "1",
+      "date": "2026-06-07",
+      "time": "14:41",
+      "modality": "",
+      "bodyPart": "",
+      "images": [
+        {
+          "number": 1,
+          "type": "image",
+          "format": "png",
+          "file": "assets/x_ray/1_皮皮_20260607144130/IMG_1569.png",
+          "thumb": "assets/x_ray/1_皮皮_20260607144130/IMG_1569.png",
+          "thumbSize": [
+            1170,
+            904
+          ],
+          "rows": 904,
+          "cols": 1170,
+          "view": "",
+          "spacing": null
+        },
+        {
+          "number": 2,
+          "type": "image",
+          "format": "png",
+          "file": "assets/x_ray/1_皮皮_20260607144130/IMG_1570.png",
+          "thumb": "assets/x_ray/1_皮皮_20260607144130/IMG_1570.png",
+          "thumbSize": [
+            1170,
+            1419
+          ],
+          "rows": 1419,
+          "cols": 1170,
+          "view": "",
+          "spacing": null
+        }
+      ]
+    },
     {
       "id": "20260801114042",
       "patient": "1",
@@ -18,6 +58,7 @@
       "images": [
         {
           "number": 2,
+          "type": "dicom",
           "file": "assets/x_ray/1_皮皮_20260801114042/1_BIRDS_BIRDS (BIRDS)/2.dcm",
           "thumb": "thumbs/1-20260801114042-2.png",
           "thumbSize": [
@@ -34,6 +75,7 @@
         },
         {
           "number": 3,
+          "type": "dicom",
           "file": "assets/x_ray/1_皮皮_20260801114042/1_BIRDS_BIRDS (BIRDS)/3.dcm",
           "thumb": "thumbs/1-20260801114042-3.png",
           "thumbSize": [
@@ -60,6 +102,7 @@
       "images": [
         {
           "number": 1,
+          "type": "dicom",
           "file": "assets/x_ray/1_皮皮_20260912142435/1_BIRDS_BIRDS (BIRDS)/1.dcm",
           "thumb": "thumbs/1-20260912142435-1.png",
           "thumbSize": [
@@ -76,6 +119,7 @@
         },
         {
           "number": 2,
+          "type": "dicom",
           "file": "assets/x_ray/1_皮皮_20260912142435/1_BIRDS_BIRDS (BIRDS)/2.dcm",
           "thumb": "thumbs/1-20260912142435-2.png",
           "thumbSize": [
@@ -102,6 +146,7 @@
       "images": [
         {
           "number": 2,
+          "type": "dicom",
           "file": "assets/x_ray/1_皮皮_20260926140541/1_BIRDS_BIRDS (BIRDS)/2.dcm",
           "thumb": "thumbs/1-20260926140541-2.png",
           "thumbSize": [
@@ -118,6 +163,7 @@
         },
         {
           "number": 4,
+          "type": "dicom",
           "file": "assets/x_ray/1_皮皮_20260926140541/1_BIRDS_BIRDS (BIRDS)/4.dcm",
           "thumb": "thumbs/1-20260926140541-4.png",
           "thumbSize": [
@@ -144,6 +190,7 @@
       "images": [
         {
           "number": 1,
+          "type": "dicom",
           "file": "assets/x_ray/1_皮皮_20261010140528/1_BIRDS_BIRDS (BIRDS)/1.dcm",
           "thumb": "thumbs/1-20261010140528-1.png",
           "thumbSize": [
@@ -160,6 +207,7 @@
         },
         {
           "number": 2,
+          "type": "dicom",
           "file": "assets/x_ray/1_皮皮_20261010140528/1_BIRDS_BIRDS (BIRDS)/2.dcm",
           "thumb": "thumbs/1-20261010140528-2.png",
           "thumbSize": [
@@ -176,6 +224,7 @@
         },
         {
           "number": 3,
+          "type": "dicom",
           "file": "assets/x_ray/1_皮皮_20261010140528/1_BIRDS_BIRDS (BIRDS)/3.dcm",
           "thumb": "thumbs/1-20261010140528-3.png",
           "thumbSize": [
@@ -189,6 +238,61 @@
             0.14,
             0.14
           ]
+        }
+      ]
+    },
+    {
+      "id": "20261204164100",
+      "patient": "1",
+      "date": "2026-12-04",
+      "time": "16:41",
+      "modality": "",
+      "bodyPart": "",
+      "images": [
+        {
+          "number": 1,
+          "type": "image",
+          "format": "png",
+          "file": "assets/x_ray/1_皮皮_20261204164100/297d7ff683197c850f44cab92af9035e.png",
+          "thumb": "assets/x_ray/1_皮皮_20261204164100/297d7ff683197c850f44cab92af9035e.png",
+          "thumbSize": [
+            1750,
+            824
+          ],
+          "rows": 824,
+          "cols": 1750,
+          "view": "",
+          "spacing": null
+        },
+        {
+          "number": 2,
+          "type": "image",
+          "format": "png",
+          "file": "assets/x_ray/1_皮皮_20261204164100/3e84bd3524d861a92e705154d8a7455d.png",
+          "thumb": "assets/x_ray/1_皮皮_20261204164100/3e84bd3524d861a92e705154d8a7455d.png",
+          "thumbSize": [
+            1755,
+            891
+          ],
+          "rows": 891,
+          "cols": 1755,
+          "view": "",
+          "spacing": null
+        },
+        {
+          "number": 3,
+          "type": "image",
+          "format": "png",
+          "file": "assets/x_ray/1_皮皮_20261204164100/f94c7ce8ce382a183c515cb7fcd1a25b.png",
+          "thumb": "assets/x_ray/1_皮皮_20261204164100/f94c7ce8ce382a183c515cb7fcd1a25b.png",
+          "thumbSize": [
+            1749,
+            896
+          ],
+          "rows": 896,
+          "cols": 1749,
+          "view": "",
+          "spacing": null
         }
       ]
     }

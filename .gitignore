@@ -5,3 +5,6 @@ _site/
 .claude/
 CLAUDE.md
 AGENTS.md
+
+# 未去識別化的原始圖檔，只留在本機
+private/

@@ -8,14 +8,48 @@ const inIframe = (() => {
 
 // ---------- 影像讀取與快取 ----------
 const cache = new Map();
-function loadImage(file) {
+
+// 一般圖檔（PNG、JPEG…）：解成 RGB 數值，讓調窗、反相等工具也能套用
+function decodeRaster(file) {
+  return new Promise((resolve, reject) => {
+    const el = new Image();
+    el.decoding = 'async';
+    el.onload = () => {
+      const cols = el.naturalWidth;
+      const rows = el.naturalHeight;
+      const cv = document.createElement('canvas');
+      cv.width = cols;
+      cv.height = rows;
+      const cx = cv.getContext('2d', { willReadFrequently: true });
+      cx.drawImage(el, 0, 0);
+      const rgba = cx.getImageData(0, 0, cols, rows).data;
+      const count = cols * rows;
+      const data = new Float32Array(count * 3);
+      for (let i = 0, j = 0; i < count; i++, j += 4) {
+        // 透明區域視為黑色背景
+        const a = rgba[j + 3] / 255;
+        data[i * 3] = rgba[j] * a;
+        data[i * 3 + 1] = rgba[j + 1] * a;
+        data[i * 3 + 2] = rgba[j + 2] * a;
+      }
+      resolve({ rows, cols, channels: 3, data, min: 0, max: 255, wc: 128, ww: 256, invert: false, spacing: null });
+    };
+    el.onerror = () => reject(new Error(`無法讀取圖檔：${file}`));
+    el.src = encodeURI(file);
+  });
+}
+
+function loadImage(entry) {
+  const file = entry.file;
   if (!cache.has(file)) {
-    const p = fetch(encodeURI(file))
-      .then((r) => {
-        if (!r.ok) throw new Error(`無法讀取影像檔（HTTP ${r.status}）：${file}`);
-        return r.arrayBuffer();
-      })
-      .then((buf) => decodeImage(parseDicom(buf)));
+    const p = entry.type === 'image'
+      ? decodeRaster(file)
+      : fetch(encodeURI(file))
+        .then((r) => {
+          if (!r.ok) throw new Error(`無法讀取影像檔（HTTP ${r.status}）：${file}`);
+          return r.arrayBuffer();
+        })
+        .then((buf) => ({ channels: 1, ...decodeImage(parseDicom(buf)) }));
     p.catch(() => cache.delete(file));
     cache.set(file, p);
   }
@@ -77,7 +111,7 @@ class Pane {
     this.updateTag();
     this.setMsg('讀取中…');
     try {
-      const img = await loadImage(ref.image.file);
+      const img = await loadImage(ref.image);
       if (token !== this.pending) return;
       this.img = img;
       this.wc = img.wc;
@@ -99,7 +133,7 @@ class Pane {
   updateTag() {
     if (!this.ref) { this.tagEl.textContent = ''; return; }
     const { study, image } = this.ref;
-    const view = VIEW_NAMES[image.view] || image.view || '';
+    const view = image.type === 'image' ? '圖檔' : VIEW_NAMES[image.view] || image.view || '';
     this.tagEl.innerHTML = '';
     this.tagEl.append(`${longDate(study.date)}`);
     const small = document.createElement('small');
@@ -113,12 +147,23 @@ class Pane {
     const lo = this.wc - 0.5 - (this.ww - 1) / 2;
     const k = 255 / Math.max(1, this.ww - 1);
     const inv = this.invert !== this.img.invert;
-    for (let i = 0, j = 0; i < data.length; i++, j += 4) {
-      let g = (data[i] - lo) * k;
+    const map = (v) => {
+      let g = (v - lo) * k;
       g = g < 0 ? 0 : g > 255 ? 255 : g;
-      if (inv) g = 255 - g;
-      out[j] = out[j + 1] = out[j + 2] = g;
-      out[j + 3] = 255;
+      return inv ? 255 - g : g;
+    };
+    if (this.img.channels === 3) {
+      for (let i = 0, j = 0; j < out.length; i += 3, j += 4) {
+        out[j] = map(data[i]);
+        out[j + 1] = map(data[i + 1]);
+        out[j + 2] = map(data[i + 2]);
+        out[j + 3] = 255;
+      }
+    } else {
+      for (let i = 0, j = 0; i < data.length; i++, j += 4) {
+        out[j] = out[j + 1] = out[j + 2] = map(data[i]);
+        out[j + 3] = 255;
+      }
     }
     this.octx.putImageData(this.imageData, 0, 0);
   }
@@ -528,7 +573,7 @@ class Viewer {
     this.updateURL();
     // 預先載入相鄰影像
     const i = this.flat.findIndex((r) => r.image.file === ref.image.file);
-    for (const j of [i - 1, i + 1]) if (this.flat[j]) loadImage(this.flat[j].image.file).catch(() => {});
+    for (const j of [i - 1, i + 1]) if (this.flat[j]) loadImage(this.flat[j].image).catch(() => {});
   }
 
   step(delta) {

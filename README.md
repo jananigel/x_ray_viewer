@@ -26,7 +26,8 @@
 ## 資料夾結構
 
 ```
-assets/x_ray/{病患編號}_{名字}_{yyyymmddhhmmss}/{序列}/{編號}.dcm   原始影像
+assets/x_ray/{病患編號}_{名字}_{yyyymmddhhmmss}/…/*.dcm   DICOM 原始影像
+assets/x_ray/{病患編號}_{名字}_{yyyymmddhhmmss}/*.png|jpg  一般圖檔（螢幕截圖、照片）
 data/manifest.json   影像清單（由建置腳本產生）
 thumbs/              縮圖（由建置腳本產生）
 index.html, css/, js/   網站本體
@@ -75,6 +76,23 @@ node scripts/serve.mjs
 | `patient` | 有多位病患時指定病患編號 |
 
 不帶參數時會顯示最近一次拍攝。
+
+## 一般圖檔
+
+資料夾裡也可以放 PNG、JPEG、GIF、WebP、BMP。格式依檔案內容判斷，副檔名寫錯也沒關係。一般圖檔的編號接在同資料夾的 DICOM 之後，依檔名排序。
+
+一般圖檔只有 8-bit 色彩，調窗的調整範圍有限。檔案裡也沒有像素間距資訊，量測結果只能以像素（px）顯示。
+
+## 去識別化
+
+螢幕截圖上常印有病歷號、名字、醫院名稱。處理方式：
+
+1. 把原圖放在 `private/`（已加入 `.gitignore`，不會被推上 GitHub）
+2. 在 `scripts/redact.json` 設定每張圖要塗黑的方框 `[x, y, 寬, 高]`（像素）
+3. 執行 `node scripts/redact.mjs --preview`，到 `private/redact-preview/` 檢查方框位置
+4. 執行 `node scripts/redact.mjs`，去識別化後的 PNG 會輸出到 `assets/`，再執行 `node scripts/build.mjs`
+
+方框以外的像素完全不變。輸出的 PNG 不帶 EXIF 等中繼資料。這個工具需要 Edge 或 Chrome。
 
 ## 量測說明
 
