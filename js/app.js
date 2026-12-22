@@ -65,6 +65,21 @@ const longDate = (iso) => {
   const { y, m, d } = dateParts(iso);
   return `${y} 年 ${m} 月 ${d} 日`;
 };
+// ---------- 本機比例尺校正（存在瀏覽器 localStorage） ----------
+const CALIB_KEY = 'xray-viewer:calibration';
+const localCalibration = {
+  all() {
+    try { return JSON.parse(localStorage.getItem(CALIB_KEY)) || {}; } catch { return {}; }
+  },
+  get(file) { return this.all()[file] || null; },
+  set(file, value) {
+    const all = this.all();
+    if (value) all[file] = value;
+    else delete all[file];
+    try { localStorage.setItem(CALIB_KEY, JSON.stringify(all)); } catch {}
+  },
+};
+
 const VIEW_NAMES = { WHOLEBODY: '全身', VD: '腹背位', DV: '背腹位', LL: '左側位', RL: '右側位', LAT: '側位', AP: '前後位', PA: '後前位' };
 
 // ---------- 單一檢視區 ----------
@@ -227,8 +242,22 @@ class Pane {
     return this.ref ? this.measures.get(this.ref.image.file) || [] : [];
   }
 
+  // 目前生效的校正：本機校正 > 網站設定（scripts/calibration.json）
+  calibration() {
+    if (!this.ref) return null;
+    const local = localCalibration.get(this.ref.image.file);
+    if (local) return { mmPerPixel: local.mm / local.pixels, source: '本機校正', local: true };
+    const site = this.ref.image.calibration;
+    return site ? { ...site, local: false } : null;
+  }
+
+  spacing() {
+    const c = this.calibration();
+    return c ? [c.mmPerPixel, c.mmPerPixel] : this.img.spacing;
+  }
+
   mm(seg) {
-    const sp = this.img.spacing;
+    const sp = this.spacing();
     if (!sp) return null;
     const dx = (seg[2] - seg[0]) * sp[1];
     const dy = (seg[3] - seg[1]) * sp[0];
@@ -252,17 +281,20 @@ class Pane {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
 
     const segs = this.currentMeasures();
-    const all = this.draft ? [...segs, this.draft] : segs;
     const dpr = window.devicePixelRatio || 1;
-    for (const seg of all) this.drawMeasure(m, seg, dpr);
+    for (const seg of segs) this.drawMeasure(m, seg, dpr);
+    if (this.draft) this.drawMeasure(m, this.draft, dpr, this.draftKind === 'calibrate');
 
     const pct = Math.round(this.zoom * 100);
-    this.readoutEl.textContent = `窗寬 ${Math.round(this.ww)}　窗位 ${Math.round(this.wc)}　縮放 ${pct}%${this.invert ? '　反相' : ''}`;
+    const calib = this.calibration();
+    this.readoutEl.textContent = `窗寬 ${Math.round(this.ww)}　窗位 ${Math.round(this.wc)}　縮放 ${pct}%${this.invert ? '　反相' : ''}`
+      + (calib ? `　比例 ${calib.mmPerPixel.toFixed(4)} mm/px（${calib.source}）` : '');
+    this.readoutEl.title = calib ? '量測依此比例換算' : '';
     this.clearBtn.hidden = segs.length === 0;
     this.clearBtn.textContent = `清除量測（${segs.length}）`;
   }
 
-  drawMeasure(m, seg, dpr) {
+  drawMeasure(m, seg, dpr, calibrating = false) {
     const { ctx } = this;
     const a = m.transformPoint(new DOMPoint(seg[0], seg[1]));
     const b = m.transformPoint(new DOMPoint(seg[2], seg[3]));
@@ -272,9 +304,11 @@ class Pane {
     const ny = Math.cos(ang) * tick;
 
     ctx.lineCap = 'round';
-    for (const [color, width] of [['rgba(0,0,0,0.65)', 4], ['#f5c542', 2]]) {
+    const accent = calibrating ? '#7fd8ff' : '#f5c542';
+    for (const [color, width] of [['rgba(0,0,0,0.65)', 4], [accent, 2]]) {
       ctx.strokeStyle = color;
       ctx.lineWidth = width * dpr;
+      ctx.setLineDash(calibrating && width === 2 ? [6 * dpr, 4 * dpr] : []);
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
@@ -284,10 +318,11 @@ class Pane {
       ctx.lineTo(b.x + nx, b.y + ny);
       ctx.stroke();
     }
+    ctx.setLineDash([]);
 
     const mm = this.mm(seg);
     const px = Math.hypot(seg[2] - seg[0], seg[3] - seg[1]);
-    const text = mm != null ? `${mm.toFixed(1)} mm` : `${px.toFixed(0)} px`;
+    const text = calibrating || mm == null ? `${px.toFixed(0)} px` : `${mm.toFixed(1)} mm`;
     ctx.font = `700 ${15 * dpr}px "LXGW WenKai TC", serif`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
@@ -296,7 +331,7 @@ class Pane {
     ctx.lineWidth = 4 * dpr;
     ctx.strokeStyle = 'rgba(0,0,0,0.75)';
     ctx.strokeText(text, tx, ty);
-    ctx.fillStyle = '#f5c542';
+    ctx.fillStyle = accent;
     ctx.fillText(text, tx, ty);
   }
 
@@ -327,13 +362,14 @@ class Pane {
       const tool = this.viewer.tool;
       if (e.button === 2 || (e.button === 0 && tool === 'window')) mode = 'window';
       else if (e.button === 1 || (e.button === 0 && tool === 'pan')) mode = 'pan';
-      else if (e.button === 0 && tool === 'measure') mode = 'measure';
+      else if (e.button === 0 && (tool === 'measure' || tool === 'calibrate')) mode = tool;
       else mode = null;
 
       start = { x: e.clientX, y: e.clientY, panX: this.panX, panY: this.panY, wc: this.wc, ww: this.ww };
-      if (mode === 'measure') {
+      if (mode === 'measure' || mode === 'calibrate') {
         const p = this.toImage(e.clientX, e.clientY);
         this.draft = [p.x, p.y, p.x, p.y];
+        this.draftKind = mode;
       }
       if (mode === 'pan') c.classList.add('is-dragging');
       e.preventDefault();
@@ -371,7 +407,7 @@ class Pane {
         this.wc = start.wc - dy * k;
         this.scheduleRender();
         this.viewer.syncFrom(this, { window: true });
-      } else if (mode === 'measure' && this.draft) {
+      } else if ((mode === 'measure' || mode === 'calibrate') && this.draft) {
         const p = this.toImage(e.clientX, e.clientY);
         this.draft[2] = p.x;
         this.draft[3] = p.y;
@@ -393,6 +429,14 @@ class Pane {
         }
         this.draft = null;
         this.draw();
+      } else if (mode === 'calibrate' && this.draft) {
+        const d = this.draft;
+        if (Math.hypot(d[2] - d[0], d[3] - d[1]) * this.zoom > 4) {
+          this.viewer.openCalibration(this, d); // 對話框關閉時才清掉虛線
+        } else {
+          this.draft = null;
+          this.draw();
+        }
       }
       if (pointers.size === 0) mode = null;
       else if (mode === 'pinch') {
@@ -723,6 +767,44 @@ class Viewer {
     return `<iframe src="${url}" width="100%" height="${h}" frameborder="0" allowfullscreen></iframe>`;
   }
 
+  // ---------- 比例尺校正 ----------
+  openCalibration(pane, seg) {
+    const dialog = $('#calibDialog');
+    const input = $('#calibMm');
+    const file = pane.ref.image.file;
+    const pixels = Math.hypot(seg[2] - seg[0], seg[3] - seg[1]);
+    const current = pane.calibration();
+    $('#calibInfo').textContent = `剛畫的線長 ${pixels.toFixed(1)} px。它的實際長度是多少？`
+      + (current ? `（目前使用${current.source}，每像素 ${current.mmPerPixel.toFixed(4)} mm）` : '');
+    try { input.value = localStorage.getItem('xray-viewer:last-mm') || '20'; } catch { input.value = '20'; }
+    $('#calibClear').hidden = !localCalibration.get(file);
+
+    const update = () => {
+      const mm = Number(input.value);
+      const ok = mm > 0;
+      $('#calibResult').textContent = ok ? `換算後每像素 ${(mm / pixels).toFixed(4)} mm` : '請輸入大於 0 的長度';
+      $('#calibSnippet').value = `"${file}": { "pixels": ${pixels.toFixed(1)}, "mm": ${ok ? mm : 20}, "source": "手動校正" }`;
+    };
+    input.oninput = update;
+    update();
+
+    dialog.returnValue = '';
+    dialog.onclose = () => {
+      const mm = Number(input.value);
+      if (dialog.returnValue === 'apply' && mm > 0) {
+        localCalibration.set(file, { pixels, mm });
+        try { localStorage.setItem('xray-viewer:last-mm', String(mm)); } catch {}
+        this.setTool('measure');
+      } else if (dialog.returnValue === 'clear') {
+        localCalibration.set(file, null);
+      }
+      pane.draft = null;
+      for (const p of this.panes) if (p.img) p.draw();
+    };
+    dialog.showModal();
+    input.select();
+  }
+
   bindUI() {
     for (const b of document.querySelectorAll('.tool[data-tool]')) b.addEventListener('click', () => this.setTool(b.dataset.tool));
     $('#btnInvert').addEventListener('click', () => this.toggleInvert());
@@ -783,6 +865,7 @@ class Viewer {
       v: () => this.setTool('pan'),
       w: () => this.setTool('window'),
       m: () => this.setTool('measure'),
+      k: () => this.setTool('calibrate'),
       i: () => this.toggleInvert(),
       r: () => this.rotate(),
       0: () => this.resetAll(),

@@ -114,7 +114,17 @@ function sniffRaster(buf) {
 const fmtDate = (d) => (/^\d{8}$/.test(d) ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}` : '');
 const fmtTime = (t) => (/^\d{4}/.test(t) ? `${t.slice(0, 2)}:${t.slice(2, 4)}` : '');
 
+async function loadCalibration() {
+  try {
+    return JSON.parse(await readFile(path.join(root, 'scripts', 'calibration.json'), 'utf8')).images || {};
+  } catch (err) {
+    if (err.code === 'ENOENT') return {};
+    throw new Error(`scripts/calibration.json 格式錯誤：${err.message}`);
+  }
+}
+
 async function build() {
+  const calibration = await loadCalibration();
   const files = (await walk(path.join(root, SRC))).sort();
   if (!files.length) throw new Error(`在 ${SRC} 底下找不到任何影像檔`);
   await rm(path.join(root, 'thumbs'), { recursive: true, force: true });
@@ -212,6 +222,22 @@ async function build() {
     for (const im of s.images.filter((i) => i.number == null).sort((a, b) => a.file.localeCompare(b.file))) im.number = next++;
     s.images.sort((a, b) => a.number - b.number);
   }
+
+  // 套用比例尺校正
+  const known = new Set();
+  for (const s of list) {
+    for (const im of s.images) {
+      const c = calibration[im.file];
+      if (!c) continue;
+      known.add(im.file);
+      if (!(c.pixels > 0 && c.mm > 0)) {
+        problems.push(`${im.file}: 校正資料的 pixels 與 mm 必須是正數`);
+        continue;
+      }
+      im.calibration = { mmPerPixel: c.mm / c.pixels, source: c.source || '比例尺校正' };
+    }
+  }
+  for (const file of Object.keys(calibration)) if (!known.has(file)) problems.push(`校正資料找不到對應影像：${file}`);
 
   const manifest = { generatedAt: new Date().toISOString(), patients: [...patients.values()], studies: list };
   await writeFile(path.join(root, 'data', 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');

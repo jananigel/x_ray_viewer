@@ -35,6 +35,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17 17 4l3 3L7 20z"/><path d="M8 13l1.5 1.5M10.5 10.5l1.5 1.5M13 8l1.5 1.5"/></svg>
             <span>量測</span>
           </button>
+          <button type="button" class="tool" data-tool="calibrate" role="radio" aria-checked="false" title="校正（快捷鍵 K）：沿著已知長度的東西（例如比例尺）畫一條線，輸入實際長度，之後量測就會換算成 mm">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7v10M20 7v10M7 12h10M7 12l3-3M7 12l3 3M17 12l-3-3M17 12l-3 3"/></svg>
+            <span>校正</span>
+          </button>
         </div>
 
         <div class="tool-group">
@@ -99,6 +103,27 @@
 
     <nav class="lightbox" id="lightbox" aria-label="依拍攝日期排列的影像"></nav>
   </div>
+
+  <dialog class="embed" id="calibDialog" aria-labelledby="calibTitle">
+    <form method="dialog">
+      <h2 id="calibTitle">比例尺校正</h2>
+      <p id="calibInfo"></p>
+      <label class="field">實際長度
+        <input type="number" id="calibMm" min="0.01" step="any" value="20" required> mm
+      </label>
+      <p class="calib-result" id="calibResult" aria-live="polite"></p>
+      <details class="calib-share">
+        <summary>讓所有人都套用這個校正</summary>
+        <p>這個校正只存在你的瀏覽器裡。要讓網站上所有人都用同樣的比例，把下面這行加進 <code>scripts/calibration.json</code> 的 <code>images</code>，再重新建置。</p>
+        <textarea id="calibSnippet" rows="3" readonly spellcheck="false" aria-label="校正設定"></textarea>
+      </details>
+      <div class="dialog-actions">
+        <button type="submit" value="clear" id="calibClear" formnovalidate hidden>清除這張的校正</button>
+        <button type="submit" value="cancel" formnovalidate>取消</button>
+        <button type="submit" value="apply" class="primary">套用校正</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog class="embed" id="embedDialog" aria-labelledby="embedTitle">
     <form method="dialog">

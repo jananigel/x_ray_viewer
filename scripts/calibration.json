@@ -1,0 +1,8 @@
+{
+  "說明": "一般圖檔的比例尺校正。pixels 是已知長度在原圖上的像素數，mm 是實際長度。",
+  "images": {
+    "assets/x_ray/1_皮皮_20261204164100/297d7ff683197c850f44cab92af9035e.png": { "pixels": 283, "mm": 20, "source": "圖右側 2 cm 比例尺" },
+    "assets/x_ray/1_皮皮_20261204164100/3e84bd3524d861a92e705154d8a7455d.png": { "pixels": 201, "mm": 20, "source": "圖右側 2 cm 比例尺" },
+    "assets/x_ray/1_皮皮_20261204164100/f94c7ce8ce382a183c515cb7fcd1a25b.png": { "pixels": 261, "mm": 20, "source": "圖右側 2 cm 比例尺" }
+  }
+}

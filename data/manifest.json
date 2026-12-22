@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T14:35:30.572Z",
+  "generatedAt": "2026-12-22T14:43:22.517Z",
   "patients": [
     {
       "id": "1",
@@ -262,7 +262,11 @@
           "rows": 824,
           "cols": 1750,
           "view": "",
-          "spacing": null
+          "spacing": null,
+          "calibration": {
+            "mmPerPixel": 0.0706713780918728,
+            "source": "圖右側 2 cm 比例尺"
+          }
         },
         {
           "number": 2,
@@ -277,7 +281,11 @@
           "rows": 891,
           "cols": 1755,
           "view": "",
-          "spacing": null
+          "spacing": null,
+          "calibration": {
+            "mmPerPixel": 0.09950248756218906,
+            "source": "圖右側 2 cm 比例尺"
+          }
         },
         {
           "number": 3,
@@ -292,7 +300,11 @@
           "rows": 896,
           "cols": 1749,
           "view": "",
-          "spacing": null
+          "spacing": null,
+          "calibration": {
+            "mmPerPixel": 0.07662835249042145,
+            "source": "圖右側 2 cm 比例尺"
+          }
         }
       ]
     }

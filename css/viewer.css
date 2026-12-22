@@ -168,7 +168,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   cursor: grab;
 }
 .app[data-tool="window"] .pane canvas { cursor: ns-resize; }
-.app[data-tool="measure"] .pane canvas { cursor: crosshair; }
+.app[data-tool="measure"] .pane canvas,
+.app[data-tool="calibrate"] .pane canvas { cursor: crosshair; }
 .pane canvas.is-dragging { cursor: grabbing; }
 
 .app.is-comparing .pane.is-active::after {
@@ -427,6 +428,21 @@ button, input, select, textarea { font: inherit; color: inherit; }
   color: #2b2100;
   font-weight: 600;
 }
+
+/* ---------- 校正對話框 ---------- */
+.calib-result {
+  min-height: 1.5em;
+  color: var(--marker) !important;
+  font-variant-numeric: tabular-nums;
+}
+.calib-share {
+  margin-top: 4px;
+  color: var(--ink-dim);
+}
+.calib-share summary { cursor: pointer; color: var(--ink); }
+.calib-share p { margin: 8px 0 6px; font-size: 13px; }
+.calib-share code { color: var(--ink); }
+.dialog-actions #calibClear { margin-right: auto; }
 
 /* ---------- 窄版（手機或 HackMD 窄欄） ---------- */
 /* 中等寬度：只保留拖曳工具的文字，其他按鈕只顯示圖示（滑過有說明） */
