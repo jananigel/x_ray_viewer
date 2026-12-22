@@ -1,0 +1,7 @@
+node_modules/
+_site/
+
+# 本機 AI 工具設定，不放進網站 repository
+.claude/
+CLAUDE.md
+AGENTS.md

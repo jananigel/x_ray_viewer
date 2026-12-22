@@ -1,0 +1,196 @@
+{
+  "generatedAt": "2026-12-22T13:57:46.906Z",
+  "patients": [
+    {
+      "id": "1",
+      "name": "皮皮",
+      "age": "012Y"
+    }
+  ],
+  "studies": [
+    {
+      "id": "20260801114042",
+      "patient": "1",
+      "date": "2026-08-01",
+      "time": "11:40",
+      "modality": "DX",
+      "bodyPart": "BIRDS",
+      "images": [
+        {
+          "number": 2,
+          "file": "assets/x_ray/1_皮皮_20260801114042/1_BIRDS_BIRDS (BIRDS)/2.dcm",
+          "thumb": "thumbs/1-20260801114042-2.png",
+          "thumbSize": [
+            240,
+            131
+          ],
+          "rows": 343,
+          "cols": 628,
+          "view": "WHOLEBODY",
+          "spacing": [
+            0.14,
+            0.14
+          ]
+        },
+        {
+          "number": 3,
+          "file": "assets/x_ray/1_皮皮_20260801114042/1_BIRDS_BIRDS (BIRDS)/3.dcm",
+          "thumb": "thumbs/1-20260801114042-3.png",
+          "thumbSize": [
+            175,
+            240
+          ],
+          "rows": 665,
+          "cols": 484,
+          "view": "WHOLEBODY",
+          "spacing": [
+            0.14,
+            0.14
+          ]
+        }
+      ]
+    },
+    {
+      "id": "20260912142435",
+      "patient": "1",
+      "date": "2026-09-12",
+      "time": "14:24",
+      "modality": "DX",
+      "bodyPart": "BIRDS",
+      "images": [
+        {
+          "number": 1,
+          "file": "assets/x_ray/1_皮皮_20260912142435/1_BIRDS_BIRDS (BIRDS)/1.dcm",
+          "thumb": "thumbs/1-20260912142435-1.png",
+          "thumbSize": [
+            167,
+            240
+          ],
+          "rows": 634,
+          "cols": 440,
+          "view": "WHOLEBODY",
+          "spacing": [
+            0.14,
+            0.14
+          ]
+        },
+        {
+          "number": 2,
+          "file": "assets/x_ray/1_皮皮_20260912142435/1_BIRDS_BIRDS (BIRDS)/2.dcm",
+          "thumb": "thumbs/1-20260912142435-2.png",
+          "thumbSize": [
+            240,
+            137
+          ],
+          "rows": 320,
+          "cols": 560,
+          "view": "WHOLEBODY",
+          "spacing": [
+            0.14,
+            0.14
+          ]
+        }
+      ]
+    },
+    {
+      "id": "20260926140541",
+      "patient": "1",
+      "date": "2026-09-26",
+      "time": "14:05",
+      "modality": "DX",
+      "bodyPart": "BIRDS",
+      "images": [
+        {
+          "number": 2,
+          "file": "assets/x_ray/1_皮皮_20260926140541/1_BIRDS_BIRDS (BIRDS)/2.dcm",
+          "thumb": "thumbs/1-20260926140541-2.png",
+          "thumbSize": [
+            240,
+            139
+          ],
+          "rows": 321,
+          "cols": 556,
+          "view": "WHOLEBODY",
+          "spacing": [
+            0.14,
+            0.14
+          ]
+        },
+        {
+          "number": 4,
+          "file": "assets/x_ray/1_皮皮_20260926140541/1_BIRDS_BIRDS (BIRDS)/4.dcm",
+          "thumb": "thumbs/1-20260926140541-4.png",
+          "thumbSize": [
+            177,
+            240
+          ],
+          "rows": 606,
+          "cols": 448,
+          "view": "WHOLEBODY",
+          "spacing": [
+            0.14,
+            0.14
+          ]
+        }
+      ]
+    },
+    {
+      "id": "20261010140528",
+      "patient": "1",
+      "date": "2026-10-10",
+      "time": "14:05",
+      "modality": "DX",
+      "bodyPart": "BIRDS",
+      "images": [
+        {
+          "number": 1,
+          "file": "assets/x_ray/1_皮皮_20261010140528/1_BIRDS_BIRDS (BIRDS)/1.dcm",
+          "thumb": "thumbs/1-20261010140528-1.png",
+          "thumbSize": [
+            112,
+            240
+          ],
+          "rows": 1312,
+          "cols": 612,
+          "view": "WHOLEBODY",
+          "spacing": [
+            0.14,
+            0.14
+          ]
+        },
+        {
+          "number": 2,
+          "file": "assets/x_ray/1_皮皮_20261010140528/1_BIRDS_BIRDS (BIRDS)/2.dcm",
+          "thumb": "thumbs/1-20261010140528-2.png",
+          "thumbSize": [
+            240,
+            155
+          ],
+          "rows": 407,
+          "cols": 632,
+          "view": "WHOLEBODY",
+          "spacing": [
+            0.14,
+            0.14
+          ]
+        },
+        {
+          "number": 3,
+          "file": "assets/x_ray/1_皮皮_20261010140528/1_BIRDS_BIRDS (BIRDS)/3.dcm",
+          "thumb": "thumbs/1-20261010140528-3.png",
+          "thumbSize": [
+            198,
+            240
+          ],
+          "rows": 611,
+          "cols": 504,
+          "view": "WHOLEBODY",
+          "spacing": [
+            0.14,
+            0.14
+          ]
+        }
+      ]
+    }
+  ]
+}

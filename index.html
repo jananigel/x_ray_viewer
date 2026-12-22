@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>X 光觀片燈</title>
+  <meta name="description" content="依拍攝日期瀏覽 X 光影像，可縮放、調窗、量測與前後比較，並可嵌入 HackMD。">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
+  <link rel="stylesheet" href="css/viewer.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div class="app" id="app" data-tool="pan">
+    <header class="bar">
+      <div class="ident">
+        <span class="patient" id="patientName">X 光</span>
+        <select id="patientSelect" class="patient-select" aria-label="選擇病患" hidden></select>
+        <span class="summary" id="summary"></span>
+      </div>
+
+      <div class="tools" role="toolbar" aria-label="影像工具">
+        <div class="tool-group" role="radiogroup" aria-label="滑鼠拖曳的作用">
+          <button type="button" class="tool" data-tool="pan" role="radio" aria-checked="true" title="移動（快捷鍵 V）：拖曳移動，滾輪縮放">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>
+            <span>移動</span>
+          </button>
+          <button type="button" class="tool" data-tool="window" role="radio" aria-checked="false" title="調窗（快捷鍵 W）：左右拖曳改變對比，上下拖曳改變亮度。任何時候也可用右鍵拖曳">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17A8.5 8.5 0 0 0 12 3.5z" class="fill"/></svg>
+            <span>調窗</span>
+          </button>
+          <button type="button" class="tool" data-tool="measure" role="radio" aria-checked="false" title="量測（快捷鍵 M）：拖曳畫線量距離。依偵測器像素間距計算，實際尺寸會因放大率略有差異">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17 17 4l3 3L7 20z"/><path d="M8 13l1.5 1.5M10.5 10.5l1.5 1.5M13 8l1.5 1.5"/></svg>
+            <span>量測</span>
+          </button>
+        </div>
+
+        <div class="tool-group">
+          <button type="button" class="tool" id="btnInvert" aria-pressed="false" title="反相（快捷鍵 I）">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 20 20 4v14a2 2 0 0 1-2 2z" class="fill"/></svg>
+            <span>反相</span>
+          </button>
+          <button type="button" class="tool" id="btnRotate" title="旋轉 90°（快捷鍵 R）">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 4v4h-4"/></svg>
+            <span>旋轉</span>
+          </button>
+          <button type="button" class="tool" id="btnReset" title="重設縮放、旋轉與調窗（快捷鍵 0，或在影像上雙擊）">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>
+            <span>重設</span>
+          </button>
+        </div>
+
+        <div class="tool-group">
+          <button type="button" class="tool" id="btnCompare" aria-pressed="false" title="並排比較兩個日期（快捷鍵 C）">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="7.5" height="14" rx="1.5"/><rect x="13.5" y="5" width="7.5" height="14" rx="1.5"/></svg>
+            <span>比較</span>
+          </button>
+          <button type="button" class="tool" id="btnSync" aria-pressed="true" title="比較時讓兩邊同步縮放、移動與調窗" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 15 9"/><path d="M11 6.5 13 4.5a4.2 4.2 0 0 1 6 6l-2 2M13 17.5l-2 2a4.2 4.2 0 0 1-6-6l2-2"/></svg>
+            <span>同步</span>
+          </button>
+        </div>
+
+        <div class="tool-group">
+          <button type="button" class="tool" id="btnEmbed" title="取得嵌入 HackMD 的程式碼">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>
+            <span>嵌入</span>
+          </button>
+          <button type="button" class="tool" id="btnFullscreen" title="全螢幕（快捷鍵 F）">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+            <span>全螢幕</span>
+          </button>
+          <a class="tool" id="btnNewTab" href="./" target="_blank" rel="noopener" title="在新分頁開啟目前畫面" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+            <span>新分頁</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage" id="stage">
+      <section class="pane is-active" id="paneA" aria-label="影像檢視區">
+        <canvas aria-hidden="true"></canvas>
+        <div class="pane-tag"></div>
+        <button type="button" class="clear-measures" hidden></button>
+        <div class="readout" aria-live="polite"></div>
+        <p class="pane-msg" role="status"></p>
+      </section>
+      <section class="pane" id="paneB" aria-label="比較檢視區" hidden>
+        <canvas aria-hidden="true"></canvas>
+        <div class="pane-tag"></div>
+        <button type="button" class="clear-measures" hidden></button>
+        <div class="readout" aria-live="polite"></div>
+        <p class="pane-msg" role="status"></p>
+      </section>
+    </main>
+
+    <nav class="lightbox" id="lightbox" aria-label="依拍攝日期排列的影像"></nav>
+  </div>
+
+  <dialog class="embed" id="embedDialog" aria-labelledby="embedTitle">
+    <form method="dialog">
+      <h2 id="embedTitle">嵌入到 HackMD</h2>
+      <p>把下面這段程式碼貼進 HackMD 筆記，就會顯示這個檢視器。</p>
+      <label class="check"><input type="checkbox" id="embedCurrent" checked> 開啟時顯示目前這張影像</label>
+      <label class="field">高度
+        <input type="number" id="embedHeight" min="320" max="1600" step="20" value="640"> px
+      </label>
+      <textarea id="embedCode" rows="4" readonly spellcheck="false" aria-label="嵌入程式碼"></textarea>
+      <div class="dialog-actions">
+        <button type="button" id="embedCopy" class="primary">複製程式碼</button>
+        <button value="close">關閉</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
